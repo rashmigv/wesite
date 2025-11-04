@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome - Tracking Demo</title>
+
+    <style>
+        /* --- CSS --- */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background-color: #fff;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+        }
+
+        h1 {
+            color: #007bff;
+            margin-bottom: 15px;
+        }
+
+        p {
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .consent-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 25px auto;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: #eaf6ff;
+        }
+
+        #tracking-consent {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+        }
+
+        .status-message {
+            font-weight: bold;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+
+        /* Tracking Status Styles */
+        .status-inactive {
+            background-color: #ffdddd;
+            color: #cc0000;
+        }
+
+        .status-active {
+            background-color: #ddffdd;
+            color: #008000;
+        }
+
+        #action-button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        #action-button:hover {
+            background-color: #1e7e34;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>👋 Welcome!</h1>
+        <p>This demo tracks user interactions only after consent is granted.</p>
+
+        <div class="consent-box">
+            <input type="checkbox" id="tracking-consent">
+            <label for="tracking-consent">I consent to the use of website tracking technologies.</label>
+        </div>
+
+        <p class="status-message" id="tracking-status">Tracking is currently **inactive**.</p>
+
+        <button id="action-button">Perform an Action</button>
+    </div>
+
+    <script>
+        // --- JavaScript ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const consentCheckbox = document.getElementById('tracking-consent');
+            const statusElement = document.getElementById('tracking-status');
+            const actionButton = document.getElementById('action-button');
+
+            // --- Tracking Core Function ---
+            function sendTrackingEvent(eventName, details = {}) {
+                // IMPORTANT: This check ensures no data leaves the browser if consent is missing.
+                if (!consentCheckbox.checked) {
+                    console.warn(`Tracking event "${eventName}" blocked: User did not consent.`);
+                    return;
+                }
+
+                // In a real application, replace this console.log with an actual network request
+                // (e.g., fetch('http://your-analytics-server/track', { ... }))
+
+                const payload = {
+                    event_name: eventName,
+                    timestamp: new Date().toISOString(),
+                    details: details,
+                    user_id: 'mock_user_123'
+                };
+
+                console.log("--- EVENT TRACKED ---");
+                console.log(payload);
+                console.log("---------------------");
+            }
+
+            // --- Consent Logic ---
+            function toggleTracking() {
+                if (consentCheckbox.checked) {
+                    // Activate: Change UI and start tracking session
+                    statusElement.innerHTML = 'Tracking is now **active**. Your actions are being recorded.';
+                    statusElement.classList.remove('status-inactive');
+                    statusElement.classList.add('status-active');
+                    localStorage.setItem('user_consented_tracking', 'true');
+
+                    // Send the initial 'Page View' event
+                    sendTrackingEvent('page_view', { page: 'welcome_page_with_button' });
+
+                } else {
+                    // Deactivate: Change UI and block future tracking calls
+                    statusElement.innerHTML = 'Tracking is currently **inactive**.';
+                    statusElement.classList.remove('status-active');
+                    statusElement.classList.add('status-inactive');
+                    localStorage.removeItem('user_consented_tracking');
+
+                    console.log("Tracking script deactivated. Consent revoked.");
+                }
+            }
+
+            // --- Event Listeners ---
+
+            // 1. Consent checkbox listener
+            consentCheckbox.addEventListener('change', toggleTracking);
+
+            // 2. Button click listener
+            actionButton.addEventListener('click', () => {
+                // When button is clicked, call the tracking function
+                sendTrackingEvent('button_clicked', {
+                    button_name: 'Perform an Action',
+                    location: 'center_cta'
+                });
+
+                // Provide visual feedback for the user
+                alert("Action performed! (Check console for tracking status.)");
+            });
+
+
+            // Initial load check
+            if (localStorage.getItem('user_consented_tracking') === 'true') {
+                consentCheckbox.checked = true;
+            }
+            toggleTracking();
+        });
+    </script>
+</body>
+
+</html>
